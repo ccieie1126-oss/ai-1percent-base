@@ -3,7 +3,7 @@
 > 以后在任何新项目里，都可以把这份档案喂给 Agent，省去重复介绍。
 
 - **身份**：浙江理工大学 大三上 应用物理学在读
-- **GitHub**：`Shunliu` (`ccieie1126@gmail.com`)
+- **GitHub**：`ccieie1126-oss`（显示名：`Shunliu`，邮箱：`ccieie1126@gmail.com`）
 - **当前阶段**：沉淀冲刺期（每天可投入 6–8 小时，执行 21 天从 99% 到 1% 计划）
 - **主力工具**：Antigravity、Codex、Python 3.13、Node.js 26、Git/GitHub
 - **认知偏好**：
