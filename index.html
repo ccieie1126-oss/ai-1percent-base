@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shunliu // Physics × AI Lab</title>
+  <style>
+    :root {
+      --bg: #050810;
+      --panel: rgba(10, 15, 28, 0.72);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-bright: rgba(56, 189, 248, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --warm: #f59e0b;
+      --rose: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      user-select: none;
+    }
+
+    #physics-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .telemetry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .telemetry strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .gh-link {
+      color: var(--text);
+      text-decoration: none;
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+      transition: color 0.2s;
+    }
+    .gh-link:hover { color: var(--accent); }
+
+    /* Hero Card (Bottom Left) */
+    .hero-card {
+      position: fixed;
+      left: 20px;
+      bottom: 86px;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 16px;
+      padding: 20px 22px;
+      z-index: 10;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .hero-card.hidden {
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-bright);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .tag.warm {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--warm);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .hero-card h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero-card .subtitle {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .formula-box {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .formula-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+
+    .step .k {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .step .v {
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    /* Bottom Control Dock */
+    .dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 8px 12px;
+      border-radius: 999px;
+      z-index: 15;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+
+    .mode-btn, .act-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn:hover, .act-btn:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .mode-btn.active {
+      color: #04101c;
+      background: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 72px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Mobile Adaptation */
+    @media (max-width: 720px) {
+      .topbar { top: 10px; left: 10px; right: 10px; }
+      .telemetry .hide-sm { display: none; }
+      .hero-card {
+        left: 12px;
+        right: 12px;
+        bottom: 78px;
+        max-width: none;
+        padding: 15px 16px;
+      }
+      .hero-card h1 { font-size: 20px; }
+      .slider-wrap { display: none; }
+      .dock { bottom: 12px; padding: 6px 8px; gap: 4px; }
+      .mode-btn, .act-btn { padding: 6px 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="physics-canvas"></canvas>
+
+  <!-- Top Telemetry Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>SHUNLIU // PHYSICS × AI</span>
+    </div>
+    <div class="telemetry">
+      <span>FPS <strong id="hud-fps">60</strong></span>
+      <span class="hide-sm">N <strong id="hud-n">0</strong></span>
+      <span class="hide-sm">SOURCES <strong id="hud-src">0</strong></span>
+      <a class="gh-link" href="https://github.com/ccieie1126-oss/ai-1percent-base" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <!-- Floating Identity & Live Physics Card -->
+  <section class="hero-card" id="hero-card">
+    <div class="tag-row">
+      <span class="tag">Applied Physics · ZSTU</span>
+      <span class="tag warm">21-Day Sprint → 1%</span>
+    </div>
+    <h1>Shunliu's Physics Lab</h1>
+    <p class="subtitle">
+      应用物理大三 · 用第一性原理与 AI-Native 工程重构工作流。点击或拖动屏幕，直接与底层物理场交互。
+    </p>
+    <div class="formula-box">
+      <span id="formula-text">F = G·m₁m₂ / (r² + ε²)</span>
+      <span class="formula-hint" id="interaction-hint">点击放恒星 · 拖动生涡旋</span>
+    </div>
+    <div class="roadmap">
+      <div class="step">
+        <div class="k">01 // LIVE</div>
+        <div class="v">首个交互物理主页公网部署</div>
+      </div>
+      <div class="step">
+        <div class="k">02 // NEXT</div>
+        <div class="v">实验数据自动拟合科研绘图台</div>
+      </div>
+      <div class="step">
+        <div class="k">03 // LAB</div>
+        <div class="v">AI×物理前沿多智能体情报站</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Interactive Control Dock -->
+  <nav class="dock">
+    <button class="mode-btn active" data-mode="gravity">引力场</button>
+    <button class="mode-btn" data-mode="dipole">电磁偶极场</button>
+    <button class="mode-btn" data-mode="wave">干涉波纹</button>
+    <div class="divider"></div>
+    <label class="slider-wrap">
+      <span>强度</span>
+      <input id="strength-slider" type="range" min="0.4" max="2.4" step="0.1" value="1.2" />
+    </label>
+    <button class="act-btn" id="btn-clear">重置场源</button>
+    <button class="act-btn" id="btn-toggle-ui">隐藏卡片</button>
+  </nav>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('physics-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const hudFps = document.getElementById('hud-fps');
+      const hudN = document.getElementById('hud-n');
+      const hudSrc = document.getElementById('hud-src');
+      const formulaText = document.getElementById('formula-text');
+      const interactionHint = document.getElementById('interaction-hint');
+      const heroCard = document.getElementById('hero-card');
+      const strengthSlider = document.getElementById('strength-slider');
+      const btnClear = document.getElementById('btn-clear');
+      const btnToggleUi = document.getElementById('btn-toggle-ui');
+      const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let mode = 'gravity';
+      let strength = parseFloat(strengthSlider.value);
+      let uiHidden = false;
+
+      const pointer = { x: W * 0.58, y: H * 0.45, active: false, down: false };
+      let particles = [];
+      let attractors = []; // { x, y, q } (q > 0 attractive/positive, q < 0 negative)
+      let waveSources = []; // { x, y, t0, amp, freq }
+      let simTime = 0;
+
+      const MODE_META = {
+        gravity: {
+          formula: 'F = G·M / (r² + ε²)',
+          hint: '点击放置恒星 · 拖动牵引轨道'
+        },
+        dipole: {
+          formula: 'E = k·Σ qᵢ·r̂ᵢ / (rᵢ² + ε²)',
+          hint: '点击交替放 +/- 电荷 · 拖动移动探针'
+        },
+        wave: {
+          formula: 'ψ(r,t) = Σ A·sin(k·r - ωt) / √r',
+          hint: '点击激发相干波源 · 滑动生波纹'
+        }
+      };
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initParticles() {
+        const count = W < 720 ? 220 : 420;
+        particles = [];
+        const cx = W * 0.6;
+        const cy = H * 0.48;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const radius = 50 + Math.random() * Math.min(W, H) * 0.42;
+          const x = cx + Math.cos(angle) * radius;
+          const y = cy + Math.sin(angle) * radius;
+          const orbitalSpeed = Math.sqrt(180 / (radius + 30)) * 2.1;
+          particles.push({
+            x,
+            y,
+            vx: -Math.sin(angle) * orbitalSpeed + (Math.random() - 0.5) * 0.4,
+            vy: Math.cos(angle) * orbitalSpeed + (Math.random() - 0.5) * 0.4,
+            charge: i % 2 === 0 ? 1 : -1,
+            size: 1.2 + Math.random() * 1.6
+          });
+        }
+      }
+
+      function resetSources() {
+        if (mode === 'gravity') {
+          attractors = [
+            { x: W * 0.62, y: H * 0.46, q: 1.6 }
+          ];
+          initParticles();
+        } else if (mode === 'dipole') {
+          attractors = [
+            { x: W * 0.50, y: H * 0.46, q: 1.5 },
+            { x: W * 0.72, y: H * 0.46, q: -1.5 }
+          ];
+          initParticles();
+        } else if (mode === 'wave') {
+          waveSources = [
+            { x: W * 0.52, y: H * 0.48, t0: simTime, amp: 1.0, freq: 0.065 },
+            { x: W * 0.68, y: H * 0.48, t0: simTime, amp: 1.0, freq: 0.065 }
+          ];
+        }
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        formulaText.textContent = MODE_META[mode].formula;
+        interactionHint.textContent = MODE_META[mode].hint;
+        ctx.fillStyle = '#050810';
+        ctx.fillRect(0, 0, W, H);
+        resetSources();
+      }
+
+      // Draw subtle lab coordinate grid
+      function drawGrid() {
+        const step = 48;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < W; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+        }
+        for (let y = 0; y < H; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+        }
+        ctx.stroke();
+      }
+
+      function speedColor(speed, charge) {
+        if (mode === 'dipole') {
+          return charge > 0 ? 'rgba(56, 189, 248, 0.88)' : 'rgba(251, 113, 133, 0.88)';
+        }
+        const t = Math.min(speed / 6.5, 1);
+        const r = Math.round(56 + t * (245 - 56));
+        const g = Math.round(189 + t * (158 - 189));
+        const b = Math.round(248 + t * (11 - 248));
+        return `rgba(${r}, ${g}, ${b}, ${0.55 + t * 0.45})`;
+      }
+
+      function stepGravityOrDipole() {
+        // Motion trail fade
+        ctx.fillStyle = 'rgba(5, 8, 16, 0.18)';
+        ctx.fillRect(0, 0, W, H);
+        drawGrid();
+
+        const eps2 = 650;
+        const gScale = 260 * strength;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          let ax = 0;
+          let ay = 0;
+
+          for (let j = 0; j < attractors.length; j++) {
+            const a = attractors[j];
+            const dx = a.x - p.x;
+            const dy = a.y - p.y;
+            const r2 = dx * dx + dy * dy + eps2;
+            const invR = 1 / Math.sqrt(r2);
+            const force = mode === 'gravity'
+              ? (gScale * a.q) / r2
+              : (-gScale * 1.15 * a.q * p.charge) / r2;
+            ax += dx * invR * force;
+            ay += dy * invR * force;
+          }
+
+          if (pointer.active) {
+            const dx = pointer.x - p.x;
+            const dy = pointer.y - p.y;
+            const r2 = dx * dx + dy * dy + 900;
+            const invR = 1 / Math.sqrt(r2);
+            const pForce = (pointer.down ? 2.4 : 1.0) * gScale / r2;
+            if (mode === 'gravity') {
+              ax += dx * invR * pForce;
+              ay += dy * invR * pForce;
+            } else {
+              ax += (-dx * invR * pForce * p.charge);
+              ay += (-dy * invR * pForce * p.charge);
+            }
+          }
+
+          p.vx = (p.vx + ax) * 0.996;
+          p.vy = (p.vy + ay) * 0.996;
+
+          const spd = Math.hypot(p.vx, p.vy);
+          if (spd > 9.5) {
+            p.vx = (p.vx / spd) * 9.5;
+            p.vy = (p.vy / spd) * 9.5;
+          }
+
+          const ox = p.x;
+          const oy = p.y;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Soft wrap around boundaries
+          if (p.x < -30) p.x = W + 25;
+          if (p.x > W + 30) p.x = -25;
+          if (p.y < -30) p.y = H + 25;
+          if (p.y > H + 30) p.y = -25;
+
+          const wrapped = Math.hypot(p.x - ox, p.y - oy) > 60;
+          if (!wrapped) {
+            ctx.strokeStyle = speedColor(spd, p.charge);
+            ctx.lineWidth = p.size;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+          }
+        }
+
+        // Draw attractors / charges
+        for (let j = 0; j < attractors.length; j++) {
+          const a = attractors[j];
+          const color = mode === 'gravity'
+            ? '#f59e0b'
+            : (a.q > 0 ? '#38bdf8' : '#fb7185');
+          const grad = ctx.createRadialGradient(a.x, a.y, 2, a.x, a.y, 34);
+          grad.addColorStop(0, color);
+          grad.addColorStop(0.35, color + '55');
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (mode === 'dipole') {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(a.q > 0 ? '+' : '−', a.x, a.y - 12);
+          }
+        }
+
+        hudN.textContent = String(particles.length);
+        hudSrc.textContent = String(attractors.length);
+      }
+
+      function stepWaveInterference() {
+        ctx.fillStyle = '#050810';
+        ctx.fillRect(0, 0, W, H);
+
+        const gap = W < 720 ? 18 : 16;
+        const k = 0.055 * (0.7 + strength * 0.35);
+        const omega = 0.11;
+
+        for (let y = gap / 2; y < H; y += gap) {
+          for (let x = gap / 2; x < W; x += gap) {
+            let psi = 0;
+            for (let s = 0; s < waveSources.length; s++) {
+              const src = waveSources[s];
+              const r = Math.hypot(x - src.x, y - src.y) + 18;
+              psi += src.amp * Math.sin(k * r - omega * simTime) / Math.sqrt(r * 0.045);
+            }
+            const clamped = Math.max(-1.6, Math.min(1.6, psi));
+            const intensity = Math.abs(clamped) / 1.6;
+            const radius = 1.1 + intensity * 4.6;
+            if (clamped >= 0) {
+              ctx.fillStyle = `rgba(56, 189, 248, ${0.18 + intensity * 0.82})`;
+            } else {
+              ctx.fillStyle = `rgba(245, 158, 11, ${0.15 + intensity * 0.72})`;
+            }
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Draw wave sources
+        for (let s = 0; s < waveSources.length; s++) {
+          const src = waveSources[s];
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(src.x, src.y, 7 + Math.sin(simTime * 0.12) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        hudN.textContent = String(Math.floor(W / gap) * Math.floor(H / gap));
+        hudSrc.textContent = String(waveSources.length);
+      }
+
+      // Pointer & Touch Interactions
+      let dragStart = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+        pointer.down = true;
+        dragStart = { x: e.clientX, y: e.clientY };
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (dragStart && Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) < 12) {
+          // Click to place a new physical source
+          if (mode === 'gravity') {
+            if (attractors.length >= 6) attractors.shift();
+            attractors.push({ x: e.clientX, y: e.clientY, q: 1.5 });
+          } else if (mode === 'dipole') {
+            if (attractors.length >= 8) attractors.shift();
+            const nextSign = attractors.length % 2 === 0 ? 1.5 : -1.5;
+            attractors.push({ x: e.clientX, y: e.clientY, q: nextSign });
+          } else if (mode === 'wave') {
+            if (waveSources.length >= 6) waveSources.shift();
+            waveSources.push({ x: e.clientX, y: e.clientY, t0: simTime, amp: 1.0, freq: 0.065 });
+          }
+        }
+        pointer.down = false;
+        dragStart = null;
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        pointer.active = false;
+        pointer.down = false;
+      });
+
+      modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      strengthSlider.addEventListener('input', (e) => {
+        strength = parseFloat(e.target.value);
+      });
+
+      btnClear.addEventListener('click', () => {
+        resetSources();
+      });
+
+      btnToggleUi.addEventListener('click', () => {
+        uiHidden = !uiHidden;
+        heroCard.classList.toggle('hidden', uiHidden);
+        btnToggleUi.textContent = uiHidden ? '显示卡片' : '隐藏卡片';
+      });
+
+      window.addEventListener('resize', () => {
+        resize();
+        resetSources();
+      });
+
+      // Main animation loop + FPS telemetry
+      let lastTime = performance.now();
+      let frames = 0;
+      let fpsTimer = lastTime;
+
+      function animate(now) {
+        simTime += 1;
+        frames += 1;
+        if (now - fpsTimer >= 500) {
+          hudFps.textContent = String(Math.round((frames * 1000) / (now - fpsTimer)));
+          frames = 0;
+          fpsTimer = now;
+        }
+        lastTime = now;
+
+        if (mode === 'wave') {
+          stepWaveInterference();
+        } else {
+          stepGravityOrDipole();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      resize();
+      setMode('gravity');
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

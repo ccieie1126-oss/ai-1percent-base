@@ -13,7 +13,7 @@
 ## 21 天进度打卡
 
 - [x] **Day 1**：装好 Git + 建好基地 + 跑通 6 个 Git 命令 + 首次 Push 到 GitHub + 完成第 1–2 层术语费曼自检
-- [ ] **Day 2**：打通第 1–2 层术语 + 跑通第 1 条本地调研笔记工作流
+- [x] **Day 2**：拆透 Agent/Harness/MCP/Context Engineering 底层机制 + 沉淀 `skills/deep_research_skill.md` + 实战跑通 Sub-Agent 独立 Eval 审校闭环（v0.1 打回 → v1.0 全 9 分 PASS）
 - [ ] **Day 3**：打通第 3–4 层术语 + 沉淀首套 `Context / Skill / Eval`
 - [ ] **Day 4**：走通本地代码 → GitHub → 公网 URL 自动部署闭环
 - [ ] **Day 5–11**：上线靶子 A（理工科实验数据拟合与科研绘图台）+ 获取 10+ 真实同学反馈
