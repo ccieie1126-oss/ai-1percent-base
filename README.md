@@ -13,9 +13,9 @@
 ## 21 天进度打卡
 
 - [x] **Day 1**：装好 Git + 建好基地 + 跑通 6 个 Git 命令 + 首次 Push 到 GitHub + 完成第 1–2 层术语费曼自检
-- [x] **Day 2**：拆透 Agent/Harness/MCP/Context Engineering 底层机制 + 沉淀 `skills/deep_research_skill.md` + 实战跑通 Sub-Agent 独立 Eval 审校闭环（v0.1 打回 → v1.0 全 9 分 PASS）
-- [ ] **Day 3**：打通第 3–4 层术语 + 沉淀首套 `Context / Skill / Eval`
-- [ ] **Day 4**：走通本地代码 → GitHub → 公网 URL 自动部署闭环
-- [ ] **Day 5–11**：上线靶子 A（理工科实验数据拟合与科研绘图台）+ 获取 10+ 真实同学反馈
+- [x] **Day 2–4（提前 2 天一口气打穿第一阶段！）**：
+  - 拆透 Agent/Harness/MCP/Context 底层机制 + 沉淀首套 `Context / Skill / Eval`
+  - 上线个人首个公网交互式物理主页：[https://ccieie1126-oss.github.io/ai-1percent-base/](https://ccieie1126-oss.github.io/ai-1percent-base/)
+- [ ] **下一站（进入第二阶段：硬核造物）**：开造靶子 A（理工科实验数据自动拟合与科研绘图台）+ 上线公网 + 获取 10+ 真实同学反馈
 - [ ] **Day 12–18**：搭建靶子 B（AI+物理多智能体情报站）+ 72 小时黑客松上线靶子 C
 - [ ] **Day 19–21**：GitHub 简历级主页 + 公开复盘 + 5 条 1% 毕业总验收
